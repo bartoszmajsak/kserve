@@ -1,0 +1,25 @@
+name: xKS vLLM CPU probe
+
+on:
+  push:
+    branches: [ci/xks-avx512-2237-probe]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Record CPU and flags
+        run: lscpu
+      - name: Compare stock and AVX-512-disabled kernels
+        run: ./test/scripts/gh-actions/probe-vllm-cpu.sh
